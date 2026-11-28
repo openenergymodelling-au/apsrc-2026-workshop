@@ -1,13 +1,11 @@
 ---
 format: typst
-# Full program (PDF): schedule, then general information, then talk details.
+# Full program (PDF): schedule and general information, then talk details.
 # The schedule and talk details are built from schedule.yml and talks/.
 ---
 
 ::: {.program-schedule}
 :::
-
-{{< pagebreak >}}
 
 # General information
 
