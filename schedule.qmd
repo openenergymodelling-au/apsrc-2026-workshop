@@ -1,8 +1,10 @@
 ---
 format: typst
-# Schedule only (one page). Built from schedule.yml and talks/.
+# Schedule and general information (two pages). Built from schedule.yml and talks/.
 hide-page-numbers: true
 ---
 
 ::: {.program-schedule}
 :::
+
+{{< include _general-info.qmd >}}
