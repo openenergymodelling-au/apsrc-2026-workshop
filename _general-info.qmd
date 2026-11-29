@@ -4,10 +4,14 @@
 
 ## Acknowledgement of Country
 
-We acknowledge the Ngunnawal and Ngambri-Kamberri peoples, the Traditional
-Custodians of the lands on which the ANU Acton campus stands and on which we
-meet today. We pay our respects to their Elders past and present, and to all
-Aboriginal and Torres Strait Islander peoples.
+We acknowledge the Ngunnawal, Ngunawal and Ngambri peoples, the Traditional
+Custodians of the lands on which the ANU Acton campus stands. We also
+acknowledge the Traditional Custodians of the lands on which we work and learn
+across Australia.
+
+We pay our deepest respects to all Aboriginal and Torres Strait Islander
+peoples and acknowledge the enduring strength of the world’s oldest continuing
+cultures.
 
 ## Registration
 
