@@ -165,6 +165,11 @@
     breakable: false,
     {
       text(weight: t.talk-weight, talk.title)
+      let slides = talk.at("slides", default: none)
+      if slides != none {
+        h(4pt)
+        link(slides.url, text(size: t.small-size, weight: 700, fill: t.accent)[PDF])
+      }
       if talk.speakers.len() > 0 {
         linebreak()
         text(size: t.small-size, fill: t.muted, speakers-short(talk.speakers))
@@ -218,7 +223,7 @@
 })
 
 // One talk in the details section.
-#let talk-entry(title: none, authors: (), affiliations: (), links: (), abstract: none) = with-theme(t => {
+#let talk-entry(title: none, authors: (), affiliations: (), links: (), slides: none, abstract: none) = with-theme(t => {
   // Keep each talk on one page (talks are much shorter than a page).
   block(width: 100%, above: t.talk-gap, below: t.talk-gap, breakable: false, {
     // Keep the title and authors with the start of the abstract.
@@ -232,6 +237,10 @@
         title,
       ))
       author-list(authors, affiliations, t)
+      if slides != none {
+        block(above: 0.6em, text(size: t.small-size, weight: 700,
+          link(slides.url, text(fill: t.accent)[Slides (PDF, #slides.size)])))
+      }
     })
     abstract
     if links.len() > 0 {
