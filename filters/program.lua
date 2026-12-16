@@ -7,6 +7,8 @@
 --   * schedule.yml (loaded as metadata by _quarto.yml): event details,
 --     sessions and talk folders
 --   * talks/<session-folder>/*.md: one file per talk (files starting with "_" are skipped)
+--   * presentations/<session-folder>/<talk file name>.pdf: the talk's slides,
+--     if the speaker is happy to share them (linked automatically when present)
 --
 -- Placeholders in the .qmd files:
 --   ::: {.program-header}                  -> event header
@@ -15,6 +17,7 @@
 --   ::: {.program-schedule talks-page="talks.html"}
 --                                          -> (web) talk titles link to that page
 --   ::: {.program-talks}                   -> talk details, grouped by session folder
+--   ::: {.program-slides}                  -> (web) list of talks with links to their slides
 --   ::: {.todo}                            -> highlighted "to do" box
 --
 -- If schedule.yml has `draft-notice:`, it's shown above the header (PDF) and
@@ -59,6 +62,21 @@ local function read_file(path)
   return text
 end
 
+-- File size in bytes, or nil if the file doesn't exist.
+local function file_size(path)
+  local fh = io.open(path, "rb")
+  if not fh then return nil end
+  local size = fh:seek("end")
+  fh:close()
+  return size
+end
+
+-- "3.4 MB" / "580 KB"
+local function human_size(bytes)
+  if bytes >= 1024 * 1024 then return string.format("%.1f MB", bytes / 1024 / 1024) end
+  return string.format("%d KB", math.max(1, math.floor(bytes / 1024 + 0.5)))
+end
+
 local function sorted_listing(dir)
   local ok, entries = pcall(pandoc.system.list_directory, dir)
   if not ok then return nil end
@@ -69,7 +87,7 @@ end
 -- Loading the data -------------------------------------------------------
 -- Everything is kept as pandoc values here; each writer converts them.
 
-local function load_talk(path, folder, file)
+local function load_talk(path, folder, file, slides_dir)
   local doc = pandoc.read(read_file(path), "markdown")
   local m = doc.meta
 
@@ -136,8 +154,15 @@ local function load_talk(path, folder, file)
     title:extend({ pandoc.Space(), pandoc.Str("(TBC)") })
   end
 
+  -- Slides: presentations/<folder>/<file name>.pdf, if there is one.
+  local slides
+  local rel = "presentations/" .. folder .. "/" .. file:gsub("%.md$", ".pdf")
+  local size = file_size(pandoc.path.join({ slides_dir, folder, (file:gsub("%.md$", ".pdf")) }))
+  if size then slides = { path = rel, size = human_size(size) } end
+
   return {
     file = where,
+    slides = slides,
     folder = folder,
     id = "talk-" .. (file:gsub("%.md$", "")),
     order = tonumber(stringify(m.order or "")) or math.huge,
@@ -152,7 +177,7 @@ end
 
 -- Each subfolder of the talks folder is a session (e.g. talks/lightning-session-1/);
 -- the folder a talk file sits in decides which session it belongs to.
-local function load_talks(dir)
+local function load_talks(dir, slides_dir)
   local talks = {}
   local folders = sorted_listing(dir)
   if not folders then
@@ -165,7 +190,7 @@ local function load_talks(dir)
     if files then
       for _, file in ipairs(files) do
         if file:match("%.md$") and not file:match("^_") then
-          talks[#talks + 1] = load_talk(pandoc.path.join({ dir, folder, file }), folder, file)
+          talks[#talks + 1] = load_talk(pandoc.path.join({ dir, folder, file }), folder, file, slides_dir)
         end
       end
     elseif folder:match("%.md$") and not folder:match("^_") then
@@ -205,7 +230,8 @@ local function load_program(meta)
     local base = quarto.project.directory or pandoc.path.directory(quarto.doc.input_file)
     dir = pandoc.path.join({ base, dir })
   end
-  local talks = load_talks(dir)
+  local base = quarto.project.directory or pandoc.path.directory(quarto.doc.input_file)
+  local talks = load_talks(dir, pandoc.path.join({ base, "presentations" }))
 
   local ev = meta.event or {}
   local event = { logos = {} }
@@ -251,7 +277,19 @@ local function load_program(meta)
     end
   end
 
-  return { event = event, sessions = sessions, groups = groups, draft = inlines_or_nil(meta["draft-notice"]) }
+  -- PDFs link to slides by full web address: website.site-url in _quarto.yml
+  -- (read from the file, as the website settings aren't in the metadata here).
+  local site = ""
+  local cfg = read_file(pandoc.path.join({ base, "_quarto.yml" }))
+  if cfg then
+    local ok, parsed = pcall(pandoc.read, "---\n" .. cfg .. "\n---\n", "markdown")
+    local w = ok and parsed.meta.website
+    if w and w["site-url"] then site = stringify(w["site-url"]) end
+  end
+  if site ~= "" and not site:match("/$") then site = site .. "/" end
+
+  return { event = event, sessions = sessions, groups = groups, draft = inlines_or_nil(meta["draft-notice"]),
+           site_url = site }
 end
 
 -- Display URL: drop the scheme and any trailing slash.
@@ -323,12 +361,19 @@ function T.header(event, draft)
   return pandoc.RawBlock("typst", "#event-header(" .. table.concat(args, ",\n  ") .. ")")
 end
 
-function T.schedule(sessions)
+-- Slides of a talk as a Typst value: (url: ..., size: ...) or none.
+function T.slides(t, site_url)
+  if not t.slides then return "none" end
+  return T.dict({ { "url", T.str(site_url .. t.slides.path) }, { "size", T.str(t.slides.size) } })
+end
+
+function T.schedule(sessions, _, site_url)
   local rows = {}
   for _, s in ipairs(sessions) do
     local items = {}
     for _, t in ipairs(s.talks) do
-      items[#items + 1] = T.dict({ { "title", T.inl(t.title) }, { "speakers", T.authors({ t.presenter }) } })
+      items[#items + 1] = T.dict({ { "title", T.inl(t.title) }, { "speakers", T.authors({ t.presenter }) },
+        { "slides", T.slides(t, site_url) } })
     end
     rows[#rows + 1] = T.dict({
       { "time", T.inl(s.time) },
@@ -341,7 +386,7 @@ function T.schedule(sessions)
   return pandoc.RawBlock("typst", "#schedule-table(" .. T.array(rows) .. ")")
 end
 
-function T.talks(groups)
+function T.talks(groups, site_url)
   local blocks = pandoc.Blocks({})
   for _, g in ipairs(groups) do
     if #g.talks > 0 then
@@ -360,6 +405,7 @@ function T.talks(groups)
             return out
           end)()),
           "links: " .. T.array(links),
+          "slides: " .. T.slides(t, site_url),
           "abstract: " .. (#t.abstract > 0 and T.content(t.abstract) or "none"),
         }, ",\n  ") .. ")"
       end
@@ -450,8 +496,10 @@ function H.schedule(sessions, talks_page)
     if #s.talks > 0 then
       local items = {}
       for _, t in ipairs(s.talks) do
+        local pdf = t.slides and (' <a class="slides-badge" href="' .. H.attr(t.slides.path) ..
+          '" title="Slides (PDF, ' .. t.slides.size .. ')">PDF</a>') or ""
         items[#items + 1] = '<li><a class="talk-link" href="' .. H.attr(talks_page) .. '#' .. t.id .. '">' .. H.inl(t.title) .. "</a>" ..
-          H.tag("span", "talk-link__speakers", H.speakers_short({ t.presenter })) .. "</li>"
+          pdf .. H.tag("span", "talk-link__speakers", H.speakers_short({ t.presenter })) .. "</li>"
       end
       local class = "session__talks" .. (#s.talks > TWO_COLUMNS_AFTER and " session__talks--columns" or "")
       body[#body + 1] = H.tag("ul", class, table.concat(items))
@@ -505,6 +553,8 @@ function H.talks(groups)
           H.tag("h3", "talk__title", H.inl(t.title)),
           H.tag("p", "talk__authors", table.concat(authors, ", ")),
           #affils > 0 and H.tag("p", "talk__affiliations", table.concat(affils, " ")) or "",
+          t.slides and ('<p class="talk__slides"><a class="btn btn-sm btn-outline-primary" href="' ..
+            H.attr(t.slides.path) .. '">Slides (PDF, ' .. t.slides.size .. ')</a></p>') or "",
           H.tag("div", "talk__abstract", H.blocks(t.abstract)),
         }
         if #t.links > 0 then
@@ -520,6 +570,30 @@ function H.talks(groups)
         articles[#articles + 1] = table.concat(parts, "\n")
       end
       blocks:insert(pandoc.RawBlock("html", table.concat(articles, "\n")))
+    end
+  end
+  return blocks
+end
+
+-- Slides page: every talk, by session, with a link to its slides where shared.
+function H.slides(groups, talks_page)
+  talks_page = talks_page or "talks.html"
+  local blocks = pandoc.Blocks({})
+  for _, g in ipairs(groups) do
+    if #g.talks > 0 then
+      blocks:insert(pandoc.Header(2, g.label, pandoc.Attr("slides-" .. g.folder)))
+      local rows = {}
+      for _, t in ipairs(g.talks) do
+        local link = t.slides
+          and ('<a href="' .. H.attr(t.slides.path) .. '">PDF</a> <span class="slides-list__size">' .. t.slides.size .. "</span>")
+          or '<span class="slides-list__none">Not available</span>'
+        rows[#rows + 1] = "<tr>" ..
+          H.tag("td", "slides-list__talk", '<a class="talk-link" href="' .. H.attr(talks_page) .. "#" .. t.id .. '">' ..
+            H.inl(t.title) .. "</a>" .. H.tag("span", "talk-link__speakers", H.speakers_short({ t.presenter }))) ..
+          H.tag("td", "slides-list__pdf", link) .. "</tr>"
+      end
+      blocks:insert(pandoc.RawBlock("html", '<table class="slides-list"><thead><tr><th>Talk</th><th>Slides</th></tr></thead><tbody>' ..
+        table.concat(rows) .. "</tbody></table>"))
     end
   end
   return blocks
@@ -544,11 +618,13 @@ function Pandoc(doc)
       if div.classes:includes("program-header") then
         return W.header(program.event, program.draft)
       elseif div.classes:includes("program-schedule") then
-        local schedule = W.schedule(program.sessions, div.attributes["talks-page"])
+        local schedule = W.schedule(program.sessions, div.attributes["talks-page"], program.site_url)
         if div.attributes.header == "false" then return schedule end
         return pandoc.Blocks({ W.header(program.event, program.draft), schedule })
       elseif div.classes:includes("program-talks") then
-        return W.talks(program.groups)
+        return W.talks(program.groups, program.site_url)
+      elseif div.classes:includes("program-slides") and W.slides then
+        return W.slides(program.groups, div.attributes["talks-page"])
       elseif div.classes:includes("todo") and W.todo then
         return W.todo(div)
       end

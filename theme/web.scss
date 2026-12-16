@@ -243,6 +243,39 @@ h2[id^="talks-"] {
   span:last-child { margin-right: 0; }
 }
 
+.talk__slides { margin: 0 0 0.8rem; }
+
+// Small "PDF" link after a talk title in the schedule.
+.slides-badge {
+  display: inline-block;
+  margin-left: 0.35rem;
+  padding: 0 0.35rem;
+  border: 1px solid $apsrc-primary;
+  border-radius: 0.2rem;
+  color: $apsrc-primary;
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1.4;
+  text-decoration: none;
+  vertical-align: 0.1em;
+
+  &:hover, &:focus { background: $apsrc-primary; color: #fff; }
+}
+
+// Slides page ---------------------------------------------------------------
+
+.slides-list {
+  width: 100%;
+  margin-bottom: 1rem;
+
+  th { color: $apsrc-grey; font-size: 0.85rem; font-weight: 500; border-bottom: 1px solid $apsrc-line; padding: 0.4rem 0; }
+  td { border-bottom: 1px solid $apsrc-line; padding: 0.6rem 0; vertical-align: top; }
+  th:last-child, td:last-child { width: 9rem; padding-left: 1rem; white-space: nowrap; }
+}
+
+.slides-list__pdf a { font-weight: 700; }
+.slides-list__size, .slides-list__none { color: $apsrc-grey; font-size: 0.85rem; }
+
 .talk__links {
   list-style: none;
   padding: 0;

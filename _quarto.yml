@@ -3,9 +3,11 @@ project:
   output-dir: _site
   resources:
     - logos/       # sponsor logos, copied to the website
+    - presentations/  # speakers' slides (PDF), linked from the talks
   render:
     - index.qmd     # web: schedule -> _site/index.html
     - talks.qmd     # web: talks    -> _site/talks.html
+    - slides.qmd    # web: slides   -> _site/slides.html
     - program.qmd   # full program  -> _site/program.pdf
     - schedule.qmd  # schedule only -> _site/schedule.pdf
 
@@ -21,6 +23,8 @@ website:
         href: index.qmd
       - text: Talks
         href: talks.qmd
+      - text: Slides
+        href: slides.qmd
       - text: Downloads
         menu:
           - text: Full program (PDF)

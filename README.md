@@ -24,6 +24,7 @@ All in `_site/` (ignored by git):
 |------|----------|
 | `index.html` | Web: schedule page (header, PDF downloads, schedule) |
 | `talks.html` | Web: talks page (all abstracts, with links between sessions) |
+| `slides.html` | Web: slides page (every talk, with a link to its slides where shared) |
 | `program.pdf` | Schedule, then details of every talk |
 | `schedule.pdf` | One-page schedule only |
 
@@ -35,7 +36,8 @@ All in `_site/` (ignored by git):
 | `talks/panel-session/` | One file per panel-session presentation, named after the speaker |
 | `talks/lightning-session-1/`, `talks/lightning-session-2/` | One file per ‘short-circuit’ (lightning) talk in parts 1 and 2, named after the speaker |
 | `talks/_template.md` | Copy this to add a talk |
-| `index.qmd`, `talks.qmd` | The two web pages |
+| `presentations/<session folder>/` | Speakers' slides (PDF), named after the talk file, e.g. `presentations/lightning-session-1/jane-smith.pdf` |
+| `index.qmd`, `talks.qmd`, `slides.qmd` | The three web pages |
 | `program.qmd` | Page order of the full program PDF |
 | `_quarto.yml` | Website settings (title, navigation bar, footer) and build options |
 | `theme/web.scss` | Web page fonts, colours and layout |
@@ -67,6 +69,23 @@ the full affiliation is used in both places.
 To add a new session folder, create it under `talks/` and list it under
 `talk-folders` in `schedule.yml` (with its heading), then point a session at it
 with `talks: <folder>`.
+
+## Adding a talk's slides
+
+Only for speakers who are happy for their slides to be shared. Save the PDF as
+`presentations/<session folder>/<talk file name>.pdf`, e.g. the slides for
+`talks/lightning-session-1/jane-smith.md` go in
+`presentations/lightning-session-1/jane-smith.pdf`. Then `quarto render`. The
+talk then gets:
+
+- a **PDF** link after its title in the schedule (web and PDFs),
+- a **Slides (PDF, size)** link under its authors in the talk details (web and
+  the full program PDF),
+- a PDF link on the slides page.
+
+Links in the PDFs use the full web address (`site-url` in `_quarto.yml`), so
+they work once the site is published. PowerPoint files need converting first,
+e.g. `soffice --headless --convert-to pdf talk.pptx`.
 
 ## Publishing to GitHub Pages
 
