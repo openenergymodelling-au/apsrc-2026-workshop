@@ -8,8 +8,8 @@ toc: true
 toc-title: "Sessions"
 ---
 
-Presentation slides from the workshop, shared with the speakers' permission.
-Click a talk for its abstract.
+Presentation slides from the workshop. Slides are shared here unless the
+speaker preferred not to, or didn't use slides. Click a talk for its abstract.
 
 ::: {.program-slides talks-page="talks.html"}
 :::
