@@ -1,11 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://openenergymodelling-au.github.io/apsrc-2026-workshop/talks.html</loc>
-    <lastmod>2026-11-05T01:43:02.891Z</lastmod>
+    <loc>https://openenergymodelling-au.github.io/apsrc-2026-workshop/slides.html</loc>
+    <lastmod>2026-12-16T22:05:32.143Z</lastmod>
   </url>
   <url>
     <loc>https://openenergymodelling-au.github.io/apsrc-2026-workshop/index.html</loc>
+    <lastmod>2026-11-05T01:43:02.891Z</lastmod>
+  </url>
+  <url>
+    <loc>https://openenergymodelling-au.github.io/apsrc-2026-workshop/talks.html</loc>
     <lastmod>2026-11-05T01:43:02.891Z</lastmod>
   </url>
 </urlset>
