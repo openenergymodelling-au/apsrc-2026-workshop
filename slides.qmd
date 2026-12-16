@@ -3,13 +3,13 @@
 # the speaker was happy to share them (PDFs in presentations/<session folder>/,
 # named after the talk file).
 format: html
-title: "Slides"
+title: "Presentation slides (PDF)"
 toc: true
 toc-title: "Sessions"
 ---
 
-Slides from the workshop, shared with the speakers' permission. Click a talk
-for its abstract.
+Presentation slides from the workshop, shared with the speakers' permission.
+Click a talk for its abstract.
 
 ::: {.program-slides talks-page="talks.html"}
 :::

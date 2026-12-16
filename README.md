@@ -24,7 +24,7 @@ All in `_site/` (ignored by git):
 |------|----------|
 | `index.html` | Web: schedule page (header, PDF downloads, schedule) |
 | `talks.html` | Web: talks page (all abstracts, with links between sessions) |
-| `slides.html` | Web: slides page (every talk, with a link to its slides where shared) |
+| `slides.html` | Web: presentations page (every talk, with a link to its slides where shared) |
 | `program.pdf` | Schedule, then details of every talk |
 | `schedule.pdf` | One-page schedule only |
 
@@ -81,7 +81,7 @@ talk then gets:
 - a **PDF** link after its title in the schedule (web and PDFs),
 - a **Slides (PDF, size)** link under its authors in the talk details (web and
   the full program PDF),
-- a PDF link on the slides page.
+- a PDF link on the presentations page.
 
 Links in the PDFs use the full web address (`site-url` in `_quarto.yml`), so
 they work once the site is published. PowerPoint files need converting first,

@@ -23,14 +23,8 @@ website:
         href: index.qmd
       - text: Talks
         href: talks.qmd
-      - text: Slides
+      - text: Presentations (PDF)
         href: slides.qmd
-      - text: Downloads
-        menu:
-          - text: Full program (PDF)
-            href: program.pdf
-          - text: Schedule only (PDF)
-            href: schedule.pdf
     right:
       - icon: github
         href: https://github.com/openenergymodelling-au/apsrc-2026-workshop
